@@ -29,6 +29,7 @@ func addExpense(expenses []Expense, category string, amount float64) ([]Expense,
 func summarizeByCategory(expenses []Expense) (map[string]float64, float64) {
 	totals := map[string]float64{}
 	var grandTotal float64
+	
 	for _, exp := range expenses {
 		totals[exp.Category] += exp.Amount
 		grandTotal += exp.Amount
