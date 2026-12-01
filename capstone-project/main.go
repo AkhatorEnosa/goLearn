@@ -62,6 +62,55 @@ func notesHandler(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
 			json.NewEncoder(w).Encode(created)
 
+		case http.MethodPatch:
+			// receive the note to be updated
+			// note must have an id, and the title and done fields are optional
+			var incoming Note
+			found := false
+
+			if err := json.NewDecoder(r.Body).Decode(&incoming); err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				json.NewEncoder(w).Encode(map[string]string{"error": "invalid JSON body"})
+				return
+			}
+
+			if incoming.ID <= 0 {
+				w.WriteHeader(http.StatusBadRequest)
+				json.NewEncoder(w).Encode(map[string]string{"error": "invalid ID"})
+				return
+			}
+
+			if strings.TrimSpace(incoming.Title) == "" {
+				w.WriteHeader(http.StatusBadRequest)
+				json.NewEncoder(w).Encode(map[string]string{"error": "title cannot be empty"})
+				return
+			}
+
+			mu.Lock()
+
+			for idx, note := range notes {
+				if note.ID == incoming.ID {
+					if incoming.Title != "" {
+						notes[idx].Title = incoming.Title
+					}
+					notes[idx].Done = incoming.Done
+
+					found = true
+				}
+			}
+
+
+			mu.Unlock()
+
+			if !found {
+				w.WriteHeader(http.StatusNotFound)
+				json.NewEncoder(w).Encode(map[string]string{"error": "Note not found"})
+				return
+			}
+
+			w.WriteHeader(http.StatusOK)
+			json.NewEncoder(w).Encode(map[string]string{"Updated": "Note updated successfully"})
+
 		case http.MethodDelete:
 			var incomingId struct {
 				ID int `json:"id"`

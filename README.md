@@ -1,6 +1,6 @@
 # goLearn
 
-A beginner-friendly Go learning repository with hands-on lessons covering Go fundamentals, from basic syntax to variables, types, and formatted output.
+A beginner-friendly Go learning repository with hands-on lessons covering Go fundamentals, from basic syntax to variables, types, formatted output, concurrency, HTTP servers, and more.
 
 [![Go](https://img.shields.io/badge/Go-1.21+-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://golang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -51,7 +51,7 @@ goLearn/
 ├── lesson3/
 │   └── main.go          # Lesson 3: Tip calculator with user input
 ├── lesson4/
-│   └── main.go          # Lesson 4: Conditionals and loops
+│   └── main.go          # Lesson 4: Conditionals (if/else, switch)
 ├── lesson5/
 │   └── main.go          # Lesson 5: For loops (number guessing game)
 ├── lesson6/
@@ -59,18 +59,26 @@ goLearn/
 ├── lesson7/
 │   └── main.go          # Lesson 7: Maps (key-value pairs)
 ├── lesson8/
-│   └── main.go          # Lesson 8: Package declaration (stub)
+│   └── main.go          # Lesson 8: Functions (formatTask, canCompleteTask)
 ├── lesson9/
 │   └── main.go          # Lesson 9: Structs & Pointers
 ├── lesson10/
 │   └── main.go          # Lesson 10: Error Handling
+├── lesson11/
+│   └── main.go          # Lesson 11: Concurrency (Goroutines & Channels)
+├── lesson11.1/
+│   └── main.go          # Lesson 11.1: Concurrency with sync.WaitGroup & channel ranging
+├── lesson12/
+│   └── main.go          # Lesson 12: HTTP Server (net/http)
 ├── mini-project1/
-│   └── main.go          # Mini Project 1: Practical application of learned concepts
+│   └── main.go          # Mini Project 1: Number Guessing Game
 ├── mini-project2/
 │   └── main.go          # Mini Project 2: Interactive CLI To-Do List Manager
-└── mini-project3/
-    ├── main.go          # Mini Project 3: Personal Expense Tracker (with File Saving)
-    └── expenses.txt     # Sample expenses data file
+├── mini-project3/
+│   ├── main.go          # Mini Project 3: Personal Expense Tracker (with File Saving)
+│   └── expenses.txt     # Sample expenses data file
+└── capstone-project/
+    └── main.go          # Capstone Project: Notes REST API (CRUD, JSON, concurrency-safe)
 ```
 
 ---
@@ -82,22 +90,26 @@ goLearn/
 | **Lesson 1** | `lesson1/main.go` | Package declaration, importing `fmt`, `fmt.Println` for basic output |
 | **Lesson 2** | `lesson2/main.go` | Variable declaration, types (`string`, `int`, `float64`, `bool`), `fmt.Printf` with format verbs |
 | **Lesson 3** | `lesson3/main.go` | User input with `fmt.Scanln`, arithmetic operations, tip calculator |
-| **Lesson 4** | `lesson4/main.go` | Conditionals (`if/else`, `switch`), loops (`for`, `range`) |
-| **Lesson 5** | `lesson5/main.go` | `for` loops, user input, number guessing game |
+| **Lesson 4** | `lesson4/main.go` | Conditionals (`if/else`, `switch`), input validation |
+| **Lesson 5** | `lesson5/main.go` | `for` loops, `math/rand/v2`, user input, number guessing game |
 | **Lesson 6** | `lesson6/main.go` | Slices, `append`, `range`, dynamic lists |
 | **Lesson 7** | `lesson7/main.go` | Maps, key-value pairs, counting items |
-| **Lesson 8** | `lesson8/main.go` | Package declaration (stub) |
-| **Lesson 9** | `lesson9/main.go` | Structs, pointers, methods on structs |
+| **Lesson 8** | `lesson8/main.go` | Functions, function parameters, return values, boolean logic |
+| **Lesson 9** | `lesson9/main.go` | Structs, pointers, methods on structs (value vs pointer receivers) |
 | **Lesson 10** | `lesson10/main.go` | Error handling with `errors` and `fmt.Errorf` |
-| **Mini Project 1** | `mini-project1/main.go` | Practical application combining multiple concepts from previous lessons |
-| **Mini Project 2** | `mini-project2/main.go` | Interactive CLI To-Do List Manager |
-| **Mini Project 3** | `mini-project3/main.go` | Personal Expense Tracker with file saving, structs, maps, and error handling |
+| **Lesson 11** | `lesson11/main.go` | Concurrency, goroutines, channels |
+| **Lesson 11.1** | `lesson11.1/main.go` | Concurrency with `sync.WaitGroup`, ranging over channels |
+| **Lesson 12** | `lesson12/main.go` | HTTP server with `net/http`, handlers, JSON responses |
+| **Mini Project 1** | `mini-project1/main.go` | Number guessing game combining multiple concepts |
+| **Mini Project 2** | `mini-project2/main.go` | Interactive CLI To-Do List Manager (slices, switch, user input) |
+| **Mini Project 3** | `mini-project3/main.go` | Personal Expense Tracker with file saving, structs, maps, error handling |
+| **Capstone Project** | `capstone-project/main.go` | Notes REST API with CRUD operations, JSON, `sync.Mutex` for concurrency safety |
 
 ---
 
 ## How to Run
 
-Navigate to any lesson directory and run the program:
+Navigate to any lesson or project directory and run the program:
 
 ```bash
 # Lesson 1
@@ -140,6 +152,18 @@ go run main.go
 cd lesson10
 go run main.go
 
+# Lesson 11
+cd lesson11
+go run main.go
+
+# Lesson 11.1
+cd lesson11.1
+go run main.go
+
+# Lesson 12
+cd lesson12
+go run main.go
+
 # Mini Project 1
 cd mini-project1
 go run main.go
@@ -150,6 +174,10 @@ go run main.go
 
 # Mini Project 3
 cd mini-project3
+go run main.go
+
+# Capstone Project
+cd capstone-project
 go run main.go
 ```
 
@@ -177,6 +205,52 @@ Your total bill is $115.00, including a $15.00 tip.
  Each person to pay: $28.75
 ```
 
+**Lesson 4:** (interactive - enter values when prompted)
+```
+Enter Bill Amount: $100
+Enter Tip Percentage: %15
+Enter no. of People: 4
+Standard tip.
+Your total bill is $115.00, including a $15.00 tip.
+ Each person (4) to pay: $28.75
+```
+
+**Lesson 5:** (interactive - number guessing game)
+```
+=== Number Guessing Game ===
+Guess a number between 1 and 100: 50
+Too low! Total attempts remaining is 9.
+...
+Spot on! You guessed the secret number! It took you X attempts.
+```
+
+**Lesson 6:** (interactive - shopping list)
+```
+1. Milk.
+2. Bread.
+3. Eggs.
+Add a new item: Apples
+Added: Apples
+Your list contains 4 items.
+...
+```
+
+**Lesson 7:** (interactive - item counter)
+```
+Enter item (or 'done' to finish): apple
+Enter item (or 'done' to finish): banana
+Enter item (or 'done' to finish): apple
+Enter item (or 'done' to finish): done
+- apple: 2
+- banana: 1
+```
+
+**Lesson 8:**
+```
+1. Learn Python [x]
+true
+```
+
 **Lesson 9:**
 ```
 Osa - Balance: $370.00
@@ -187,7 +261,47 @@ Osa - Balance: $370.00
 Osa - Balance: $370.00
 ```
 
-**Mini Project 3:** (interactive - enter values when prompted)
+**Lesson 11:**
+```
+[OK] Database responded in 100ms
+[OK] Auth responded in 200ms
+[OK] Billing responded in 500ms
+All service checks complete.
+```
+
+**Lesson 11.1:**
+```
+[OK] Database responded in 100ms
+[OK] Billings responded in 150ms
+[OK] Auth responded in 200ms
+All service checks complete.
+```
+
+**Lesson 12:**
+```
+Server listening on http://localhost:8080
+```
+(Then visit `http://localhost:8080/health` to see `{"status": "ok"}`)
+
+**Mini Project 1:** (interactive - number guessing game)
+```
+=== Number Guessing Game ===
+Guess a number between 1 and 100: 50
+Spot on! You guessed the secret number!
+```
+
+**Mini Project 2:** (interactive - to-do list manager)
+```
+=== To-Do Manager ===
+1. Add task
+2. View tasks
+3. Complete task
+4. Delete task
+5. Exit
+Choose an option: 
+```
+
+**Mini Project 3:** (interactive - expense tracker)
 ```
 === Expense Tracker ===
 1. Add expense
@@ -196,6 +310,12 @@ Osa - Balance: $370.00
 4. Exit
 Choose an option: 
 ```
+
+**Capstone Project:**
+```
+Notes API running on http://localhost:8080
+```
+(Then use HTTP clients to interact with `/health` and `/notes` endpoints)
 
 ---
 
