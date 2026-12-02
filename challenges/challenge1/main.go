@@ -3,26 +3,27 @@ package main
 
 import (
 	"fmt"
-	"slices"
 )
 
 func topUnique(nums []int, n int) []int {
 	newSlice := []int{}
+	seen := map[int]bool{}
 	if n <= 0 {
 		return []int{}
 	}
 
 	for _, num := range nums {
-		checks := slices.Contains(newSlice, num)
-		if !checks {
+		
+		if !seen[num] {
 			newSlice = append(newSlice, num)
 			if len(newSlice )== n {
 				break
 			}
+			seen[num] = true
 		}
 
 	}
-
+	fmt.Print(seen)
 	return newSlice
 }
 
