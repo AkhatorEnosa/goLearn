@@ -12,12 +12,12 @@ func sameCounts(a, b []string) bool {
     mapA := map[string]int{}
     mapB := map[string]int{}
 
-    for _, item := range a {
-        mapA[item]++
+    for _, word := range a {
+        mapA[word]++
     }
 
-    for _, item := range b {
-        mapB[item]++
+    for _, word := range b {
+        mapB[word]++
     }
 
     for word, countA := range mapA {
