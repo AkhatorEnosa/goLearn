@@ -1,3 +1,4 @@
+// function to return unique integers from a slice
 package main
 
 import (
