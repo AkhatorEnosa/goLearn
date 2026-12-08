@@ -1,4 +1,4 @@
-// Maps — Anagram / Frequency Checker
+// Challenge 2: Maps — Anagram / Frequency Checker
 
 package main
 

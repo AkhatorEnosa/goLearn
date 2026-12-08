@@ -1,4 +1,4 @@
-// Structs & Methods — Inventory Item
+// Challenge 3: Structs & Methods — Inventory Item
 
 package main
 

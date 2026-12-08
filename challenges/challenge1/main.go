@@ -1,4 +1,4 @@
-// function to return unique integers from a slice
+// Challenge 1: function to return unique integers from a slice
 package main
 
 import (
