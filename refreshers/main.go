@@ -188,21 +188,47 @@ import (
 	"fmt"
 )
 
-type Service struct {
-	Name string
-	Port int
-	Up bool
+type Book struct {
+	Title string
+	Pages int
+	ReadPages int
+}
+
+func (b *Book) Read(pages int) error {
+
+	if pages <= 0 || b.ReadPages + pages > b.Pages {
+		return fmt.Errorf("invalid number of pages to read")
+	}
+
+	b.ReadPages += pages
+	return nil
+}
+
+func (b Book) ProgressPercent() float64 {
+	if b.Pages <=0 {
+		return 0
+	}
+	return float64(b.ReadPages) / float64(b.Pages) * 100
 }
 
 func main() {
-	s1 := Service{
-		Name: "AuthService",
-		Port: 8080,
-		Up: true,
+	book := Book{Title: "Go Programming", Pages: 300, ReadPages: 200}
+
+	err := book.Read(200)
+	if err != nil {
+		fmt.Println("Error reading book:", err)
+	} else {
+		fmt.Printf("Read %d pages. Progress: %.2f%%\n", book.ReadPages, book.ProgressPercent())
 	}
-
-	var s2 Service
-
-	fmt.Println("Service 1:", s1)
-	fmt.Println("Service 2:", s2)
 }
+
+// type Counter struct{ n int }
+// func addWrong(c Counter) { c.n++ }
+// func addRight(c *Counter) { c.n++ }
+
+// func main() {
+// 	c := Counter{n: 1}
+// 	addWrong(c)
+// 	addRight(&c)
+// 	fmt.Println(c.n)
+// }
