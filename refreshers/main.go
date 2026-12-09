@@ -47,7 +47,6 @@
 // 	}
 // }
 
-
 // func main() {
 // 	result, err := withdraw(1000, -200)
 
@@ -77,33 +76,33 @@
 // func main() {
 // 	fmt.Println(sumPositive([]int{1, -2, 3, 4, -5}))
 
-	// prices := []int{1500, 3000, 4500}
-	// total := 0
+// prices := []int{1500, 3000, 4500}
+// total := 0
 
-	// // If you don't need the index, replace it with _ (blank identifier).
-	// for _, price := range prices {
-	// 	price += 100
-	// 	total += price
-	// }
+// // If you don't need the index, replace it with _ (blank identifier).
+// for _, price := range prices {
+// 	price += 100
+// 	total += price
+// }
 
-	// // If you only need the index, omit the second variable: for i := range prices { ... }
-	// for i := range prices {
-	// 	prices[i] += 100
-	// }
+// // If you only need the index, omit the second variable: for i := range prices { ... }
+// for i := range prices {
+// 	prices[i] += 100
+// }
 
-	// fmt.Println("Total:", total, "Updated Prices:", prices)
+// fmt.Println("Total:", total, "Updated Prices:", prices)
 
-	// nums := []int{10, 20, 30, 40, 50}
-	// window := nums[1:3] // elements at index 1 and 2 -> [20, 30]
+// nums := []int{10, 20, 30, 40, 50}
+// window := nums[1:3] // elements at index 1 and 2 -> [20, 30]
 
-	// window[0] = 999 // mutates nums[1] too because they share the backing array!
-	// nums[1] = 888 // mutates nums[0] too because they share the backing array!
-	// fmt.Println("nums:", nums)
+// window[0] = 999 // mutates nums[1] too because they share the backing array!
+// nums[1] = 888 // mutates nums[0] too because they share the backing array!
+// fmt.Println("nums:", nums)
 
-	// nums := []int{2, 4, 6, 8}
-	// sub := nums[1:3]
-	// sub[1] = 60
-	// fmt.Println(nums[2], len(sub))
+// nums := []int{2, 4, 6, 8}
+// sub := nums[1:3]
+// sub[1] = 60
+// fmt.Println(nums[2], len(sub))
 // }
 
 // package main
@@ -181,46 +180,45 @@
 // 	fmt.Println(m)
 // }
 
+// package main
 
-package main
+// import (
+// 	"fmt"
+// )
 
-import (
-	"fmt"
-)
+// type Book struct {
+// 	Title string
+// 	Pages int
+// 	ReadPages int
+// }
 
-type Book struct {
-	Title string
-	Pages int
-	ReadPages int
-}
+// func (b *Book) Read(pages int) error {
 
-func (b *Book) Read(pages int) error {
+// 	if pages <= 0 || b.ReadPages + pages > b.Pages {
+// 		return fmt.Errorf("invalid number of pages to read")
+// 	}
 
-	if pages <= 0 || b.ReadPages + pages > b.Pages {
-		return fmt.Errorf("invalid number of pages to read")
-	}
+// 	b.ReadPages += pages
+// 	return nil
+// }
 
-	b.ReadPages += pages
-	return nil
-}
+// func (b Book) ProgressPercent() float64 {
+// 	if b.Pages <=0 {
+// 		return 0
+// 	}
+// 	return float64(b.ReadPages) / float64(b.Pages) * 100
+// }
 
-func (b Book) ProgressPercent() float64 {
-	if b.Pages <=0 {
-		return 0
-	}
-	return float64(b.ReadPages) / float64(b.Pages) * 100
-}
+// func main() {
+// 	book := Book{Title: "Go Programming", Pages: 300, ReadPages: 200}
 
-func main() {
-	book := Book{Title: "Go Programming", Pages: 300, ReadPages: 200}
-
-	err := book.Read(200)
-	if err != nil {
-		fmt.Println("Error reading book:", err)
-	} else {
-		fmt.Printf("Read %d pages. Progress: %.2f%%\n", book.ReadPages, book.ProgressPercent())
-	}
-}
+// 	err := book.Read(200)
+// 	if err != nil {
+// 		fmt.Println("Error reading book:", err)
+// 	} else {
+// 		fmt.Printf("Read %d pages. Progress: %.2f%%\n", book.ReadPages, book.ProgressPercent())
+// 	}
+// }
 
 // type Counter struct{ n int }
 // func addWrong(c Counter) { c.n++ }
@@ -232,3 +230,157 @@ func main() {
 // 	addRight(&c)
 // 	fmt.Println(c.n)
 // }
+
+//implicit interfaces
+
+// package main
+
+// import "fmt"
+
+// type Notifier interface {
+// 	Notify(recipient, message string) error
+// }
+
+// type EmailSender struct {
+// 	From string
+// }
+
+// func (e EmailSender) Notify(recipient, message string) error {
+// 	fmt.Printf("Sending email from %s to %s: %s\n", e.From, recipient, message)
+
+// 	return nil
+// }
+
+// type SMSSender struct {
+// 	SenderID string
+// }
+
+// func (s SMSSender) Notify(recipient, message string) error {
+// 	fmt.Printf("Sending SMS from %s to %s: %s\n", s.SenderID, recipient, message)
+
+// 	return nil
+// }
+
+// func SendAlert(n Notifier, to, msg string) {
+// 	n.Notify(to, msg)
+// }
+
+// func main() {
+// 	email := EmailSender{From: "alerts@relayhook.dev"}
+// 	sms := SMSSender{SenderID: "RelayHook"}
+
+// 	SendAlert(email, "ops@example.com", "Queue backlog high")
+// 	SendAlert(sms, "+2348000000000", "Queue backlog high")
+// }
+
+// struct embedding(COMPOSITION) is a way to include one struct type within another struct type in Go. This allows the outer struct to inherit the fields and methods of the embedded struct, enabling code reuse and composition.
+
+// package main
+
+// import "fmt"
+
+// type AuditMeta struct {
+// 	CreatedBy string
+// }
+
+// func (a AuditMeta) Author() string {
+// 	return a.CreatedBy
+// }
+
+// type Job struct {
+// 	AuditMeta
+// 	ID string
+// }
+
+// func main() {
+// 	j := Job{
+// 		AuditMeta: AuditMeta{
+// 			CreatedBy: "Osa",
+// 		},
+// 		ID: "1234",
+// 	}
+
+// 	fmt.Println(j.ID, "by", j.Author())
+// }
+
+// mini challenge on interface
+
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type PaymentProcessor interface{
+	Charge(amount int) error
+}
+
+// CardProcessor struct
+type CardProcessor struct {
+	Recipient string
+	Balance int
+}
+
+func (c *CardProcessor) Charge(amount int) error {
+	if amount <= 0 {
+		return errors.New("amount must be greater than zero")
+	}  else if amount  > c.Balance {
+		return errors.New("insufficient funds")
+	} else {
+
+		c.Balance -= amount
+		fmt.Printf("You transfered %d to %s. You new Balance is %d\n", amount, c.Recipient, c.Balance)
+
+		return nil
+	}
+}
+
+type BankTransferProcessor struct {
+	CardProcessor
+}
+
+func (b BankTransferProcessor) Charge(amount int) error {
+	if amount <= 0 {
+		return errors.New("amount must be greater than zero")
+	}  else if amount  > b.Balance {
+		return errors.New("insufficient funds")
+	} else {
+
+		b.Balance -= amount
+		fmt.Printf("You transfered %d to %s. You new Balance is %d\n", amount, b.Recipient, b.Balance)
+
+		return nil
+	}
+}
+
+func RunPayment(p PaymentProcessor, amount int) error {
+	if amount <= 0 {
+		return errors.New("amount must be greater than zero")
+	} 
+
+	return p.Charge(amount)
+}
+
+func main() {
+	card := CardProcessor{
+		Recipient: "Nohn",
+		Balance: 5000,
+	}
+	bank := BankTransferProcessor{
+		CardProcessor : CardProcessor{
+			Recipient: "Nohn",
+			Balance: 5000,
+		},
+	}
+
+	err := RunPayment(&card, 50000)
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
+
+	err2 := RunPayment(bank, 500)
+	if err2 != nil {
+		fmt.Println("Error:", err2)
+	}
+}
