@@ -392,43 +392,84 @@
 // 	}
 // }
 
+// package main
+
+// import (
+// 	"encoding/json"
+// 	"fmt"
+// )
+
+// type Expense struct {
+// 	ID int `json:"id"`
+// 	Category string `json:"category"`
+// 	Amount int `json:"amount"`
+// 	Note string `json:"note"`
+// }
+
+// func main() {
+// 	item := Expense{
+// 		ID: 1,
+// 		Category: "Food",
+// 		Amount: 1000,
+// 		Note: "Lunch",
+// 	}
+
+// 	rawJSON,  err := json.MarshalIndent(item, "", "  ")
+
+// 	if err != nil {
+// 		panic(err)
+// 	}
+
+// 	fmt.Printf("Encoded %s, %T\n", string(rawJSON), rawJSON)
+
+// 	var decodedItem Expense
+// 	if err := json.Unmarshal(rawJSON, &decodedItem); err != nil {
+// 		panic(err)
+// 	}
+
+// 	fmt.Printf("Decoded Item: %+v\n", decodedItem)
+// 	fmt.Println(item)
+// }
+
 package main
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
+	"os"
 )
 
-type Expense struct {
-	ID int `json:"id"`
-	Category string `json:"category"`
-	Amount int `json:"amount"`
-	Note string `json:"note"`
-}
-
-
-func main() {
-	item := Expense{
-		ID: 1,
-		Category: "Food",
-		Amount: 1000,
-		Note: "Lunch",
-	}
-
-	rawJSON,  err := json.MarshalIndent(item, "", "  ")
+func loadOrInit(path string) ([]byte, error) {
+	data, err := os.ReadFile(path)
 
 	if err != nil {
-		panic(err)
+		if errors.Is(err, os.ErrNotExist) {
+			return []byte{}, nil
+		}
+		return nil, fmt.Errorf("read file %s: %w", path, err)
 	}
 
-	fmt.Printf("Encoded %s, %T\n", string(rawJSON), rawJSON)
+	return data, nil
+}
 
+func main() {
+	path := "expenses.json"
+	
+	data, err := loadOrInit(path)
 
-	var decodedItem Expense
-	if err := json.Unmarshal(rawJSON, &decodedItem); err != nil {
-		panic(err)
+	if err != nil {
+		fmt.Println("Error loading file:", err)
 	}
 
-	fmt.Printf("Decoded Item: %+v\n", decodedItem)
-	fmt.Println(item)
+	if len(data) == 0 {
+		fmt.Println("File does not exist or is empty.")
+	} else {
+		fmt.Println("Data loaded:", string(data))
+	}
+
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		fmt.Println("Error writing file:", err)
+		return
+	} 
+	fmt.Println("Data written to file:", path)
 }
