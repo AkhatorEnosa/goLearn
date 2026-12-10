@@ -312,6 +312,7 @@ import (
 	"fmt"
 )
 
+// implicit interface implementation
 type PaymentProcessor interface{
 	Charge(amount int) error
 }
@@ -322,6 +323,7 @@ type CardProcessor struct {
 	Balance int
 }
 
+// Charge method implements the PaymentProcessor interface for CardProcessor
 func (c *CardProcessor) Charge(amount int) error {
 	if amount <= 0 {
 		return errors.New("amount must be greater than zero")
@@ -336,10 +338,12 @@ func (c *CardProcessor) Charge(amount int) error {
 	}
 }
 
+// BankTransferProcessor struct embeds CardProcessor
 type BankTransferProcessor struct {
 	CardProcessor
 }
 
+// Charge method implements the PaymentProcessor interface for BankTransferProcessor
 func (b BankTransferProcessor) Charge(amount int) error {
 	if amount <= 0 {
 		return errors.New("amount must be greater than zero")
@@ -354,6 +358,7 @@ func (b BankTransferProcessor) Charge(amount int) error {
 	}
 }
 
+// RunPayment function takes a PaymentProcessor interface and an amount, and calls the Charge method on the processor
 func RunPayment(p PaymentProcessor, amount int) error {
 	if amount <= 0 {
 		return errors.New("amount must be greater than zero")
@@ -363,7 +368,8 @@ func RunPayment(p PaymentProcessor, amount int) error {
 }
 
 func main() {
-	card := CardProcessor{
+	// Create instances of CardProcessor and BankTransferProcessor
+	card := &CardProcessor{
 		Recipient: "Nohn",
 		Balance: 5000,
 	}
@@ -374,7 +380,8 @@ func main() {
 		},
 	}
 
-	err := RunPayment(&card, 50000)
+	// Run payments using the RunPayment function
+	err := RunPayment(card, 50000)
 	if err != nil {
 		fmt.Println("Error:", err)
 	}
