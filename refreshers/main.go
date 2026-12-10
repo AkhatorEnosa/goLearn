@@ -305,89 +305,130 @@
 
 // mini challenge on interface
 
+// package main
+
+// import (
+// 	"errors"
+// 	"fmt"
+// )
+
+// // implicit interface implementation
+// type PaymentProcessor interface{
+// 	Charge(amount int) error
+// }
+
+// // CardProcessor struct
+// type CardProcessor struct {
+// 	Recipient string
+// 	Balance int
+// }
+
+// // Charge method implements the PaymentProcessor interface for CardProcessor
+// func (c *CardProcessor) Charge(amount int) error {
+// 	if amount <= 0 {
+// 		return errors.New("amount must be greater than zero")
+// 	}  else if amount  > c.Balance {
+// 		return errors.New("insufficient funds")
+// 	} else {
+
+// 		c.Balance -= amount
+// 		fmt.Printf("You transfered %d to %s. You new Balance is %d\n", amount, c.Recipient, c.Balance)
+
+// 		return nil
+// 	}
+// }
+
+// // BankTransferProcessor struct embeds CardProcessor
+// type BankTransferProcessor struct {
+// 	CardProcessor
+// }
+
+// // Charge method implements the PaymentProcessor interface for BankTransferProcessor
+// func (b BankTransferProcessor) Charge(amount int) error {
+// 	if amount <= 0 {
+// 		return errors.New("amount must be greater than zero")
+// 	}  else if amount  > b.Balance {
+// 		return errors.New("insufficient funds")
+// 	} else {
+
+// 		b.Balance -= amount
+// 		fmt.Printf("You transfered %d to %s. You new Balance is %d\n", amount, b.Recipient, b.Balance)
+
+// 		return nil
+// 	}
+// }
+
+// // RunPayment function takes a PaymentProcessor interface and an amount, and calls the Charge method on the processor
+// func RunPayment(p PaymentProcessor, amount int) error {
+// 	if amount <= 0 {
+// 		return errors.New("amount must be greater than zero")
+// 	}
+
+// 	return p.Charge(amount)
+// }
+
+// func main() {
+// 	// Create instances of CardProcessor and BankTransferProcessor
+// 	card := &CardProcessor{
+// 		Recipient: "Nohn",
+// 		Balance: 5000,
+// 	}
+// 	bank := BankTransferProcessor{
+// 		CardProcessor : CardProcessor{
+// 			Recipient: "Nohn",
+// 			Balance: 5000,
+// 		},
+// 	}
+
+// 	// Run payments using the RunPayment function
+// 	err := RunPayment(card, 50000)
+// 	if err != nil {
+// 		fmt.Println("Error:", err)
+// 	}
+
+// 	err2 := RunPayment(bank, 500)
+// 	if err2 != nil {
+// 		fmt.Println("Error:", err2)
+// 	}
+// }
+
 package main
 
 import (
-	"errors"
+	"encoding/json"
 	"fmt"
 )
 
-// implicit interface implementation
-type PaymentProcessor interface{
-	Charge(amount int) error
+type Expense struct {
+	ID int `json:"id"`
+	Category string `json:"category"`
+	Amount int `json:"amount"`
+	Note string `json:"note"`
 }
 
-// CardProcessor struct
-type CardProcessor struct {
-	Recipient string
-	Balance int
-}
-
-// Charge method implements the PaymentProcessor interface for CardProcessor
-func (c *CardProcessor) Charge(amount int) error {
-	if amount <= 0 {
-		return errors.New("amount must be greater than zero")
-	}  else if amount  > c.Balance {
-		return errors.New("insufficient funds")
-	} else {
-
-		c.Balance -= amount
-		fmt.Printf("You transfered %d to %s. You new Balance is %d\n", amount, c.Recipient, c.Balance)
-
-		return nil
-	}
-}
-
-// BankTransferProcessor struct embeds CardProcessor
-type BankTransferProcessor struct {
-	CardProcessor
-}
-
-// Charge method implements the PaymentProcessor interface for BankTransferProcessor
-func (b BankTransferProcessor) Charge(amount int) error {
-	if amount <= 0 {
-		return errors.New("amount must be greater than zero")
-	}  else if amount  > b.Balance {
-		return errors.New("insufficient funds")
-	} else {
-
-		b.Balance -= amount
-		fmt.Printf("You transfered %d to %s. You new Balance is %d\n", amount, b.Recipient, b.Balance)
-
-		return nil
-	}
-}
-
-// RunPayment function takes a PaymentProcessor interface and an amount, and calls the Charge method on the processor
-func RunPayment(p PaymentProcessor, amount int) error {
-	if amount <= 0 {
-		return errors.New("amount must be greater than zero")
-	} 
-
-	return p.Charge(amount)
-}
 
 func main() {
-	// Create instances of CardProcessor and BankTransferProcessor
-	card := &CardProcessor{
-		Recipient: "Nohn",
-		Balance: 5000,
-	}
-	bank := BankTransferProcessor{
-		CardProcessor : CardProcessor{
-			Recipient: "Nohn",
-			Balance: 5000,
-		},
+	item := Expense{
+		ID: 1,
+		Category: "Food",
+		Amount: 1000,
+		Note: "Lunch",
 	}
 
-	// Run payments using the RunPayment function
-	err := RunPayment(card, 50000)
+	rawJSON,  err := json.MarshalIndent(item, "", "  ")
+
 	if err != nil {
-		fmt.Println("Error:", err)
+		panic(err)
 	}
 
-	err2 := RunPayment(bank, 500)
-	if err2 != nil {
-		fmt.Println("Error:", err2)
+	fmt.Printf("Encoded %s, %T\n", string(rawJSON), rawJSON)
+
+
+	var decodedItem Expense
+	if err := json.Unmarshal(rawJSON, &decodedItem); err != nil {
+		panic(err)
 	}
+
+	fmt.Printf("Decoded Item: %+v\n", decodedItem)
+	fmt.Println(item)
 }
