@@ -431,45 +431,84 @@
 // 	fmt.Println(item)
 // }
 
+// package main
+
+// import (
+// 	"errors"
+// 	"fmt"
+// 	"os"
+// )
+
+// func loadOrInit(path string) ([]byte, error) {
+// 	data, err := os.ReadFile(path)
+
+// 	if err != nil {
+// 		if errors.Is(err, os.ErrNotExist) {
+// 			return []byte{}, nil
+// 		}
+// 		return nil, fmt.Errorf("read file %s: %w", path, err)
+// 	}
+
+// 	return data, nil
+// }
+
+// func main() {
+// 	path := "expenses.json"
+
+// 	data, err := loadOrInit(path)
+
+// 	if err != nil {
+// 		fmt.Println("Error loading file:", err)
+// 	}
+
+// 	if len(data) == 0 {
+// 		fmt.Println("File does not exist or is empty.")
+// 	} else {
+// 		fmt.Println("Data loaded:", string(data))
+// 	}
+
+// 	if err := os.WriteFile(path, data, 0600); err != nil {
+// 		fmt.Println("Error writing file:", err)
+// 		return
+// 	}
+// 	fmt.Println("Data written to file:", path)
+// }
+
 package main
 
 import (
-	"errors"
+	"flag"
 	"fmt"
 	"os"
 )
 
-func loadOrInit(path string) ([]byte, error) {
-	data, err := os.ReadFile(path)
-
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return []byte{}, nil
-		}
-		return nil, fmt.Errorf("read file %s: %w", path, err)
-	}
-
-	return data, nil
-}
-
 func main() {
-	path := "expenses.json"
-	
-	data, err := loadOrInit(path)
+	if len(os.Args) < 2 {
+		fmt.Println("usage: tracker <add|list> [flags]")
+		
+ 		// add how to use the program with commands and flags for example "add -category=food -amount=1500" adds category of food and amount of 1500
+		fmt.Println("Commands:")
+		fmt.Println("  add -category=food -amount=1500  adds category of food and amount of 1500 ")
+		fmt.Println(" list List all expenses")
 
-	if err != nil {
-		fmt.Println("Error loading file:", err)
-	}
-
-	if len(data) == 0 {
-		fmt.Println("File does not exist or is empty.")
-	} else {
-		fmt.Println("Data loaded:", string(data))
-	}
-
-	if err := os.WriteFile(path, data, 0600); err != nil {
-		fmt.Println("Error writing file:", err)
 		return
-	} 
-	fmt.Println("Data written to file:", path)
+
+	}
+
+	switch os.Args[1] {
+		case "add":
+			addCmd := flag.NewFlagSet("add", flag.ExitOnError)
+			category := addCmd.String("category", "general", "expensse category")
+			amount := addCmd.Int("amount", 0, "amount in minor units")
+			_ = addCmd.Parse(os.Args[2:])
+
+			fmt.Printf("Adding expense: category=%s, amount=%d\n", *category, *amount)
+		case "list":
+			listCmd := flag.NewFlagSet("list", flag.ExitOnError)
+			_ = listCmd.Parse(os.Args[2:])
+			
+			fmt.Printf("Listing expenses...\n")
+		default:
+			fmt.Println("Unknown command:", os.Args[1])
+	}
 }
