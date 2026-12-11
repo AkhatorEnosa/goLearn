@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 )
 
@@ -26,12 +27,13 @@ func loadOrInit(path string) ([]byte, error) {
 }
 
 func generateTotalAmount(e []Expense) {
-	var totalAmount float64
+	var totalAmount int64
 	for _, val := range e {
-		totalAmount += val.Amount
+		// For money/amounts in backend systems, using integer minor units (like kobo/cents) avoids floating-point rounding drift (0.1 + 0.2 surprises).
+		
+		totalAmount += int64(math.Round(val.Amount * 100))
 	}
-
-	fmt.Println("Total Amount: ", totalAmount)
+	fmt.Println("Total Amount: ", float64(totalAmount)/100)
 }
 
 func main() {
@@ -69,9 +71,9 @@ func main() {
 
 	item := Expense{
 		ID:       lastID + 1,
-		Title:    "Groceries",
-		Category: "Food",
-		Amount:   340.75,
+		Title:    "Fuel",
+		Category: "Miscellaneous",
+		Amount:   400,
 	}
 
 	if len(decoded) != 0 && item == decoded[len(decoded) - 1] {
@@ -93,6 +95,6 @@ func main() {
 	}
 	fmt.Println("Expense saved successfully.")
 
-	
+
 	generateTotalAmount(expenses)
 }
