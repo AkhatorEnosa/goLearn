@@ -474,41 +474,102 @@
 // 	fmt.Println("Data written to file:", path)
 // }
 
+// package main
+
+// import (
+// 	"flag"
+// 	"fmt"
+// 	"os"
+// )
+
+// func main() {
+// 	if len(os.Args) < 2 {
+// 		fmt.Println("usage: tracker <add|list> [flags]")
+
+//  		// add how to use the program with commands and flags for example "add -category=food -amount=1500" adds category of food and amount of 1500
+// 		fmt.Println("Commands:")
+// 		fmt.Println("  add -category=food -amount=1500  adds category of food and amount of 1500 ")
+// 		fmt.Println(" list List all expenses")
+
+// 		return
+
+// 	}
+
+// 	switch os.Args[1] {
+// 		case "add":
+// 			addCmd := flag.NewFlagSet("add", flag.ExitOnError)
+// 			category := addCmd.String("category", "general", "expensse category")
+// 			amount := addCmd.Int("amount", 0, "amount in minor units")
+// 			_ = addCmd.Parse(os.Args[2:])
+
+// 			fmt.Printf("Adding expense: category=%s, amount=%d\n", *category, *amount)
+// 		case "list":
+// 			listCmd := flag.NewFlagSet("list", flag.ExitOnError)
+// 			_ = listCmd.Parse(os.Args[2:])
+
+// 			fmt.Printf("Listing expenses...\n")
+// 		default:
+// 			fmt.Println("Unknown command:", os.Args[1])
+// 	}
+// }
+
+
+// Interfaces practice
 package main
 
 import (
-	"flag"
 	"fmt"
-	"os"
+	"math"
 )
 
+
+type Shape interface {
+	Area() float64
+	Perimeter() float64
+}
+
+type Circle struct {
+	radius float64
+}
+
+type Square struct {
+	side float64
+}
+
+func (c Circle) Area() float64 {
+	return math.Pi * c.radius * c.radius
+}
+
+func (c Circle)  Perimeter() float64 {
+	return 2 * math.Pi * c.radius
+}
+
+func (s Square) Area() float64 {
+	return s.side * s.side
+}
+
+func (s Square) Perimeter() float64 {
+	return 4 * s.side
+}
+
+// IMplement stringer to 
+func (c Circle) String() string {
+	return "Circle"
+}
+
+func (s Square) String() string {
+	return "Square"
+}
+
+func printAreaAndPerimeter(p Shape) {
+	fmt.Printf("Area for %v: %.2f\n", p, p.Area())
+	fmt.Printf("Perimeter %v: %.2f\n", p, p.Perimeter())
+}
+
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Println("usage: tracker <add|list> [flags]")
-		
- 		// add how to use the program with commands and flags for example "add -category=food -amount=1500" adds category of food and amount of 1500
-		fmt.Println("Commands:")
-		fmt.Println("  add -category=food -amount=1500  adds category of food and amount of 1500 ")
-		fmt.Println(" list List all expenses")
+	c := Circle{radius: 3}
+	sq := Square{side: 3}
 
-		return
-
-	}
-
-	switch os.Args[1] {
-		case "add":
-			addCmd := flag.NewFlagSet("add", flag.ExitOnError)
-			category := addCmd.String("category", "general", "expensse category")
-			amount := addCmd.Int("amount", 0, "amount in minor units")
-			_ = addCmd.Parse(os.Args[2:])
-
-			fmt.Printf("Adding expense: category=%s, amount=%d\n", *category, *amount)
-		case "list":
-			listCmd := flag.NewFlagSet("list", flag.ExitOnError)
-			_ = listCmd.Parse(os.Args[2:])
-			
-			fmt.Printf("Listing expenses...\n")
-		default:
-			fmt.Println("Unknown command:", os.Args[1])
-	}
+	printAreaAndPerimeter(c)
+	printAreaAndPerimeter(sq)
 }
