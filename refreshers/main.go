@@ -513,63 +513,167 @@
 // 	}
 // }
 
-
 // Interfaces practice
+// package main
+
+// import (
+// 	"fmt"
+// 	"math"
+// )
+
+// type Shape interface {
+// 	Area() float64
+// 	Perimeter() float64
+// }
+
+// type Circle struct {
+// 	radius float64
+// }
+
+// type Square struct {
+// 	side float64
+// }
+
+// func (c Circle) Area() float64 {
+// 	return math.Pi * c.radius * c.radius
+// }
+
+// func (c Circle)  Perimeter() float64 {
+// 	return 2 * math.Pi * c.radius
+// }
+
+// func (s Square) Area() float64 {
+// 	return s.side * s.side
+// }
+
+// func (s Square) Perimeter() float64 {
+// 	return 4 * s.side
+// }
+
+// // IMplement stringer to
+// func (c Circle) String() string {
+// 	return "Circle"
+// }
+
+// func (s Square) String() string {
+// 	return "Square"
+// }
+
+// func printAreaAndPerimeter(p Shape) {
+// 	fmt.Printf("Area for %v: %.2f\n", p, p.Area())
+// 	fmt.Printf("Perimeter %v: %.2f\n", p, p.Perimeter())
+// }
+
+// func main() {
+// 	c := Circle{radius: 3}
+// 	sq := Square{side: 3}
+
+// 	printAreaAndPerimeter(c)
+// 	printAreaAndPerimeter(sq)
+// }
+
+// goroutines
+
+// package main
+
+// import (
+// 	"fmt"
+// 	"time"
+// )
+
+// func fetchEndpoint(name string, delay time.Duration) {
+// 	time.Sleep(delay)
+// 	fmt.Println("finished", name)
+// }
+
+// func main() {
+// 	go fetchEndpoint("payments-api", 80*time.Millisecond)
+// 	go fetchEndpoint("orders-api", 40*time.Millisecond)
+
+// 	time.Sleep(1500 * time.Millisecond)
+// }
+
+// Channels(buffered)
+// package main
+
+// import "fmt"
+
+// func main() {
+// 	jobs := make(chan string)
+// 	jobs <- "event_1"
+// 	jobs <- "event_2"
+// 	jobs <- "event_3?"
+// 	close(jobs)
+
+// 	for {
+// 		job, ok := <- jobs
+
+// 		if !ok {
+// 			fmt.Println("channel close and drained")
+// 			break
+// 		}
+// 		fmt.Println("processing", job)
+// 	}
+// }
+
+// select
+// package main
+
+// import (
+// 	"fmt"
+// 	"time"
+// )
+
+// func main() {
+// 	resultChan := make(chan string, 1)
+
+// 	go func() {
+// 		time.Sleep(120 * time.Millisecond)
+// 		resultChan <- "webhook delivered (200 OK)"
+// 	}()
+
+// 	select {
+// 		case res := <-resultChan:
+// 			fmt.Println("Success:", res)
+// 		case <- time.After(150 * time.Millisecond):
+// 			fmt.Println("Time out before response arrived")
+// 	}
+// }
+
+
+// channels mini challenge 
 package main
 
 import (
 	"fmt"
-	"math"
+	// "time"
 )
 
-
-type Shape interface {
-	Area() float64
-	Perimeter() float64
-}
-
-type Circle struct {
-	radius float64
-}
-
-type Square struct {
-	side float64
-}
-
-func (c Circle) Area() float64 {
-	return math.Pi * c.radius * c.radius
-}
-
-func (c Circle)  Perimeter() float64 {
-	return 2 * math.Pi * c.radius
-}
-
-func (s Square) Area() float64 {
-	return s.side * s.side
-}
-
-func (s Square) Perimeter() float64 {
-	return 4 * s.side
-}
-
-// IMplement stringer to 
-func (c Circle) String() string {
-	return "Circle"
-}
-
-func (s Square) String() string {
-	return "Square"
-}
-
-func printAreaAndPerimeter(p Shape) {
-	fmt.Printf("Area for %v: %.2f\n", p, p.Area())
-	fmt.Printf("Perimeter %v: %.2f\n", p, p.Perimeter())
+func sendToChannel(ch chan string) {
+	// time.Sleep(100 * time.Millisecond)
+	ch <- "job done"
+	ch <- "job done 2"
+	close(ch)
 }
 
 func main() {
-	c := Circle{radius: 3}
-	sq := Square{side: 3}
+	ch := make(chan string, 2)
 
-	printAreaAndPerimeter(c)
-	printAreaAndPerimeter(sq)
+	go sendToChannel(ch)
+
+	for {
+		_ch, ok := <-ch 
+		if !ok {
+			fmt.Print("channel closed and drained")
+			break
+		}
+		fmt.Println("processing: ", _ch)
+	}
+
+	// select {
+	// 	case res := <-ch:
+	// 		fmt.Println(res)
+	// 	case <- time.After(150 * time.Millisecond):
+	// 		fmt.Println("job timed out")
+	// }
 }
