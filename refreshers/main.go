@@ -640,40 +640,174 @@
 // 	}
 // }
 
+// channels mini challenge
+// package main
 
-// channels mini challenge 
+// import (
+// 	"fmt"
+// 	// "time"
+// )
+
+// func sendToChannel(ch chan string) {
+// 	// time.Sleep(100 * time.Millisecond)
+// 	ch <- "job done"
+// 	ch <- "job done 2"
+// 	close(ch)
+// }
+
+// func main() {
+// 	ch := make(chan string)
+
+// 	go sendToChannel(ch)
+
+// 	for {
+// 		_ch, ok := <-ch
+// 		if !ok {
+// 			fmt.Print("channel closed and drained")
+// 			break
+// 		}
+// 		fmt.Println("processing: ", _ch)
+// 	}
+// }
+
+// select {
+// 	case res := <-ch:
+// 		fmt.Println(res)
+// 	case <- time.After(150 * time.Millisecond):
+// 		fmt.Println("job timed out")
+// }
+
+// sync.WaitGroup
+// package main
+
+// import (
+// 	"fmt"
+// 	"sync"
+// )
+
+// func checkService(name string, wg *sync.WaitGroup) {
+// 	defer wg.Done()
+
+// 	fmt.Println("checked:", name)
+// }
+
+// func main() {
+// 	var wg sync.WaitGroup
+// 	services := []string{"payments", "auth", "ledger"}
+
+// 	for _, svc := range services {
+// 		wg.Add(1)
+// 		go checkService(svc, &wg)
+// 	}
+
+// 	wg.Wait()
+// 	fmt.Println("all checks complete")
+// }
+
+// sync.Mmutex
+
+//package main
+
+// import (
+// 	"fmt"
+// 	"sync"
+// )
+
+// type SafeCounter struct {
+// 	mu    sync.Mutex
+// 	count int
+// }
+
+// func (c *SafeCounter) Inc() {
+// 	c.mu.Lock()
+// 	defer c.mu.Unlock() // guaranteed unlock even if something returns early
+// 	c.count++
+// }
+
+// func (c *SafeCounter) Value() int {
+// 	c.mu.Lock()
+// 	defer c.mu.Unlock()
+// 	return c.count
+// }
+
+// func main() {
+// 	var wg sync.WaitGroup
+// 	counter := &SafeCounter{}
+
+// 	for i := 0; i < 100; i++ {
+// 		wg.Add(1)
+// 		go func() {
+// 			defer wg.Done()
+// 			counter.Inc()
+// 		}()
+// 	}
+
+// 	wg.Wait()
+// 	fmt.Println("final count:", counter.Value()) 
+// }
+
+// context.Context
+// package main
+
+// import (
+// 	"context"
+// 	"fmt"
+// 	"time"
+// )
+
+// func runTask(ctx context.Context) error {
+// 	select {
+// 		case <-time.After(300 * time.Millisecond):
+// 			return nil
+// 		case <-ctx.Done():
+// 			return fmt.Errorf("task aborted: %w", ctx.Err())
+// 	}
+// }
+
+// func main() {
+// 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+
+// 	defer cancel()
+
+// 	if err := runTask(ctx); err != nil {
+// 		fmt.Println("result:", err)
+// 	}
+// }
+
 package main
 
 import (
+	"context"
 	"fmt"
-	// "time"
+	"sync"
+	"time"
 )
 
-func sendToChannel(ch chan string) {
-	// time.Sleep(100 * time.Millisecond)
-	ch <- "job done"
-	ch <- "job done 2"
-	close(ch)
+func worker(ctx context.Context, wg *sync.WaitGroup, errCh chan<- error) {
+	defer wg.Done()
+	select {
+	case <-time.After(250 * time.Millisecond):
+		errCh <- nil
+	case <-ctx.Done():
+		err := fmt.Errorf("task aborted: %w", ctx.Err())
+		errCh <- err
+	}
 }
 
 func main() {
-	ch := make(chan string, 2)
+	var wg sync.WaitGroup
+	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Millisecond)
+	defer cancel()
 
-	go sendToChannel(ch)
+	errCh := make(chan error, 1)
+	wg.Add(1)
 
-	for {
-		_ch, ok := <-ch 
-		if !ok {
-			fmt.Print("channel closed and drained")
-			break
-		}
-		fmt.Println("processing: ", _ch)
+	go worker(ctx, &wg, errCh)
+
+	wg.Wait()
+	close(errCh)
+
+	if err := <-errCh; err != nil {
+		fmt.Println("result:", err)
 	}
-
-	// select {
-	// 	case res := <-ch:
-	// 		fmt.Println(res)
-	// 	case <- time.After(150 * time.Millisecond):
-	// 		fmt.Println("job timed out")
-	// }
 }
